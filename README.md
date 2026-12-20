@@ -3,7 +3,7 @@
 A glossy digital-pop theme for LastWave Desktop. Pink, cherry and cream materials sit over a gradient backdrop sampled from the current artwork, with floating bubbles that move with the beat.
 
 - Type: theme (CSS + script)
-- Version: 1.6.2
+- Version: 1.7.0
 - API version: 1
 - Minimum app version: LastWave 3.0.0
 - Variants: Cherry Pop (dark plum, default), Sugar Blush (light cream), Midnight Fizz (near-black berry), Lavender Haze (deep violet), Blue Raspberry (ocean blue), Mint Fizz (deep emerald)
@@ -36,6 +36,7 @@ A glossy digital-pop theme for LastWave Desktop. Pink, cherry and cream material
 - In 360° Rotating Card mode, two 3D side cards show the previous song on the left and the next song on the right. Click either card to skip to that song. When the song changes, the previous card slides out from the center and the next card slides in from the right. In the queue, the side cards update too.
 - The up-next queue sits on the 360° ring as glossy pearl beads on thin spokes. The current song is the big front bead. Click a bead to play that song. When the song changes, the ring turns once to bring the next bead to the front. The ring turns anticlockwise for the next song and clockwise for the previous song.
 - A new cover wipes in once behind the glass sheen on every song change, and theme buttons press down slightly on click. Both are off in Performance Mode and with reduced motion.
+- A card mode switch is smooth. The old card lifts out and fades for a moment, then the new card rises in with a short scale and fade. A quick second click cancels the switch in progress. The motion is off in Performance Mode and with reduced motion.
 - A custom glossy playback console, icon-only quick links and an icon pack across the app.
 - Statistics page with padded stat tiles, pink gradient activity bars, a filled listening clock, a past-year calendar and full clearance above the player bar.
 - Shelf cover artwork tilts in 3D toward the pointer on hover, with a glossy light sweep across the cover. It is off in Performance Mode and with reduced motion.

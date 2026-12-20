@@ -2521,14 +2521,25 @@ body {
   gap: 8px;
 }
 
-/* ---- Mode switch entrance: state indication, short and quiet ---- */
+/* ---- Mode switch: old card lifts out, new card rises in ---- */
 .bg360-mode-enter {
-  animation: bg360ModeIn 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: bg360ModeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes bg360ModeIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.985); }
-  to { opacity: 1; transform: none; }
+  0% { opacity: 0; transform: translateY(18px) scale(0.955); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+.bg360-mode-leave {
+  animation: bg360ModeOut 165ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+
+@keyframes bg360ModeOut {
+  0% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-10px) scale(0.97); }
 }
 
 @keyframes bg360ModeFade {
@@ -3373,6 +3384,9 @@ body {
   }
   .bg360-mode-enter {
     animation-name: bg360ModeFade;
+  }
+  .bg360-mode-leave {
+    animation: none !important;
   }
 }
 
