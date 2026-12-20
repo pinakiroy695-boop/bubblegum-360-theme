@@ -31,6 +31,7 @@
   /* ---- Dynamic Reactive Variables (updated smoothly by theme.js) ---- */
   --bg360-art1: 255, 77, 141;
   --bg360-art2: 225, 29, 72;
+  --bg360-art3: 255, 23, 68;
   --bg360-bass: 0;
   --bg360-mid: 0;
   --bg360-high: 0;
@@ -359,21 +360,21 @@ body {
   background-color: var(--bg360-void) !important;
   background-image:
     radial-gradient(
-      64% 54% at 78% 20%,
-      rgba(var(--bg360-art1), 0.34) 0%,
-      rgba(var(--bg360-art1), 0.08) 46%,
-      transparent 74%
+      72% 62% at 78% 16%,
+      rgba(var(--bg360-art1), 0.64) 0%,
+      rgba(var(--bg360-art1), 0.26) 42%,
+      transparent 78%
     ),
     radial-gradient(
-      58% 58% at 18% 84%,
-      rgba(var(--bg360-art2), 0.32) 0%,
-      rgba(255, 46, 126, 0.10) 44%,
-      transparent 74%
+      68% 68% at 14% 86%,
+      rgba(var(--bg360-art2), 0.58) 0%,
+      rgba(var(--bg360-art2), 0.22) 44%,
+      transparent 78%
     ),
     radial-gradient(
-      48% 42% at 50% 48%,
-      rgba(255, 107, 157, 0.14) 0%,
-      transparent 70%
+      46% 42% at 46% 52%,
+      rgba(var(--bg360-art3), 0.36) 0%,
+      transparent 72%
     ),
     linear-gradient(155deg, var(--bg360-void) 0%, var(--bg360-deep) 52%, var(--bg360-void) 100%) !important;
   background-attachment: fixed !important;
@@ -383,16 +384,21 @@ body {
 :root[data-lw-theme-variant="sugar-blush"] [data-lw="app-shell"] {
   background-image:
     radial-gradient(
-      64% 56% at 80% 18%,
-      rgba(var(--bg360-art1), 0.24) 0%,
-      rgba(255, 180, 208, 0.18) 48%,
-      transparent 76%
+      72% 62% at 80% 16%,
+      rgba(var(--bg360-art1), 0.64) 0%,
+      rgba(var(--bg360-art1), 0.28) 44%,
+      transparent 80%
     ),
     radial-gradient(
-      60% 56% at 16% 84%,
-      rgba(var(--bg360-art2), 0.20) 0%,
-      rgba(255, 107, 157, 0.14) 46%,
-      transparent 76%
+      68% 62% at 14% 86%,
+      rgba(var(--bg360-art2), 0.58) 0%,
+      rgba(var(--bg360-art2), 0.22) 44%,
+      transparent 80%
+    ),
+    radial-gradient(
+      46% 42% at 46% 50%,
+      rgba(var(--bg360-art3), 0.36) 0%,
+      transparent 74%
     ),
     linear-gradient(155deg, #fff5f8 0%, #ffe6ef 54%, #fff8fa 100%) !important;
 }
@@ -406,17 +412,17 @@ body {
   z-index: 0;
   background:
     radial-gradient(
-      circle 520px at 66% 32%,
-      rgba(var(--bg360-art1), 0.26) 0%,
-      rgba(255, 46, 126, 0.12) 40%,
-      transparent 72%
+      circle 560px at 66% 32%,
+      rgba(var(--bg360-art1), 0.44) 0%,
+      rgba(var(--bg360-art3), 0.22) 42%,
+      transparent 74%
     ),
     radial-gradient(
-      circle 420px at 26% 74%,
-      rgba(var(--bg360-art2), 0.22) 0%,
-      transparent 70%
+      circle 460px at 26% 74%,
+      rgba(var(--bg360-art2), 0.40) 0%,
+      transparent 72%
     );
-  opacity: calc(0.28 + var(--bg360-bass, 0) * 0.65);
+  opacity: calc(0.40 + var(--bg360-bass, 0) * 0.60);
   transform: scale(calc(1 + var(--bg360-bass, 0) * 0.055));
   transition: opacity 90ms linear, transform 120ms linear;
 }
@@ -826,12 +832,12 @@ body {
     ),
     radial-gradient(
       circle at 22% 50%,
-      rgba(var(--bg360-art1), 0.34) 0%,
+      rgba(var(--bg360-art1), 0.48) 0%,
       transparent 58%
     ),
     radial-gradient(
       circle at 88% 82%,
-      rgba(var(--bg360-art2), 0.28) 0%,
+      rgba(var(--bg360-art2), 0.42) 0%,
       transparent 54%
     ),
     var(--bg360-glass);
@@ -855,12 +861,12 @@ body {
     ),
     radial-gradient(
       circle at 22% 50%,
-      rgba(var(--bg360-art1), 0.22) 0%,
+      rgba(var(--bg360-art1), 0.34) 0%,
       transparent 58%
     ),
     radial-gradient(
       circle at 88% 82%,
-      rgba(255, 107, 157, 0.22) 0%,
+      rgba(var(--bg360-art2), 0.28) 0%,
       transparent 56%
     ),
     var(--bg360-glass);
@@ -974,7 +980,7 @@ body {
   position: absolute;
   inset: 42px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--bg360-art1), 0.52), rgba(255, 46, 126, 0.24), transparent 72%);
+  background: radial-gradient(circle, rgba(var(--bg360-art1), 0.62), rgba(var(--bg360-art2), 0.30), transparent 72%);
   filter: blur(18px);
   transform: scale(calc(1 + var(--bg360-bass, 0) * 0.22));
   will-change: transform;
@@ -1313,8 +1319,8 @@ body {
   overflow: hidden;
   border-radius: 44px 10px 44px 14px !important;
   background:
-    radial-gradient(circle at 86% 24%, rgba(255, 107, 157, 0.24), transparent 52%),
-    radial-gradient(circle at 12% 88%, rgba(var(--bg360-art1), 0.24), transparent 54%),
+    radial-gradient(circle at 86% 24%, rgba(var(--bg360-art2), 0.42), transparent 56%),
+    radial-gradient(circle at 12% 88%, rgba(var(--bg360-art1), 0.44), transparent 58%),
     var(--bg360-glass) !important;
   border: 1px solid var(--bg360-rim-strong) !important;
   box-shadow: var(--bg360-shadow-gloss) !important;
@@ -1724,14 +1730,14 @@ body {
   background-image:
     radial-gradient(
       circle at 28% 50%,
-      rgba(var(--bg360-art1), 0.36) 0%,
-      rgba(255, 46, 126, 0.14) 38%,
-      transparent 70%
+      rgba(var(--bg360-art1), 0.56) 0%,
+      rgba(var(--bg360-art3), 0.26) 38%,
+      transparent 72%
     ),
     radial-gradient(
       circle at 76% 60%,
-      rgba(var(--bg360-art2), 0.24) 0%,
-      transparent 60%
+      rgba(var(--bg360-art2), 0.46) 0%,
+      transparent 64%
     ),
     repeating-radial-gradient(
       circle at 28% 50%,
@@ -1993,7 +1999,7 @@ body {
 
 [data-lw="mini-player"] {
   background:
-    radial-gradient(circle at 20% 20%, rgba(var(--bg360-art1), 0.35), transparent 60%),
+    radial-gradient(circle at 20% 20%, rgba(var(--bg360-art1), 0.52), transparent 62%),
     var(--bg360-void) !important;
   border: 1px solid var(--bg360-rim-strong) !important;
   color: var(--bg360-ink) !important;
@@ -2028,9 +2034,9 @@ body {
   border-radius: 34px 12px 34px 14px;
   background:
     radial-gradient(
-      260px circle at 12% 50%,
-      rgba(var(--bg360-art1), 0.28),
-      transparent 70%
+      280px circle at 12% 50%,
+      rgba(var(--bg360-art1), 0.46),
+      transparent 72%
     ),
     var(--bg360-bar-bg);
   border: 1.5px solid var(--bg360-rim-strong);
@@ -2545,8 +2551,8 @@ body {
   padding: 18px 20px 18px;
   border-radius: 56px 14px 62px 20px;
   background:
-    radial-gradient(circle at 20% 38%, rgba(var(--bg360-art1), 0.30) 0%, transparent 55%),
-    radial-gradient(circle at 84% 80%, rgba(var(--bg360-art2), 0.26) 0%, transparent 55%),
+    radial-gradient(circle at 20% 38%, rgba(var(--bg360-art1), 0.46) 0%, transparent 55%),
+    radial-gradient(circle at 84% 80%, rgba(var(--bg360-art2), 0.40) 0%, transparent 55%),
     var(--bg360-glass);
   border: 1.5px solid var(--bg360-rim-strong);
   box-shadow: var(--bg360-shadow-gloss);
@@ -2583,7 +2589,7 @@ body {
   width: calc(var(--spin-card) * 1.34);
   height: calc(var(--spin-card) * 1.34);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--bg360-art1), 0.46) 0%, rgba(255, 46, 126, 0.2) 42%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--bg360-art1), 0.58) 0%, rgba(var(--bg360-art2), 0.26) 42%, transparent 70%);
   filter: blur(26px);
   pointer-events: none;
   transform: translate(var(--spin-glow-x), var(--spin-glow-y)) scale(calc(1 + var(--spin-hover) * 0.05));
@@ -2886,8 +2892,8 @@ body {
   padding: clamp(18px, 2.6vw, 34px) clamp(18px, 3vw, 40px);
   border-radius: 56px 14px 62px 20px;
   background:
-    radial-gradient(circle at 18% 34%, rgba(var(--bg360-art1), 0.34) 0%, transparent 56%),
-    radial-gradient(circle at 86% 82%, rgba(var(--bg360-art2), 0.28) 0%, transparent 56%),
+    radial-gradient(circle at 18% 34%, rgba(var(--bg360-art1), 0.50) 0%, transparent 56%),
+    radial-gradient(circle at 86% 82%, rgba(var(--bg360-art2), 0.42) 0%, transparent 56%),
     var(--bg360-glass);
   border: 1.5px solid var(--bg360-rim-strong);
   box-shadow: var(--bg360-shadow-gloss);
@@ -2937,7 +2943,7 @@ body {
   width: 96%;
   height: 96%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--bg360-art1), 0.55) 0%, rgba(255, 46, 126, 0.26) 42%, transparent 72%);
+  background: radial-gradient(circle, rgba(var(--bg360-art1), 0.62) 0%, rgba(var(--bg360-art2), 0.30) 42%, transparent 72%);
   filter: blur(30px);
   pointer-events: none;
   transform: translate(var(--vinyl-glow-x), var(--vinyl-glow-y)) scale(calc(1 + var(--vinyl-bass) * 0.09 + var(--vinyl-hover) * 0.03));
@@ -3134,12 +3140,12 @@ body {
   pointer-events: none;
   overflow: visible;
   transform-origin: 85% 15%;
-  transform: rotate(var(--vinyl-arm-angle));
+  transform: translateY(calc(-1 * var(--vinyl-arm-lift, 0px))) rotate(var(--vinyl-arm-angle));
   filter: drop-shadow(0 6px 8px rgba(8, 1, 5, 0.45));
 }
 
 .bg360-vinyl-stage.is-changing .bg360-vinyl-tonearm {
-  transform: rotate(calc(var(--vinyl-arm-angle) - 2.4deg));
+  transform: translateY(calc(-1 * var(--vinyl-arm-lift, 0px))) rotate(calc(var(--vinyl-arm-angle) - 2.4deg));
 }
 
 .bg360-vinyl-arm-shadow { fill: rgba(8, 1, 5, 0.45); }
@@ -3501,5 +3507,197 @@ body {
   }
   [data-lw="shelf"] [data-lw="artwork"]::before {
     display: none !important;
+  }
+}
+
+/* ============================================================================
+   12. MOMENTS: ORBIT QUEUE, ARTWORK SWEEP & PRESS FEEDBACK
+   ========================================================================== */
+
+/* Up-next markers on the 360° ring */
+.bg360-orbit-queue {
+  transform-box: view-box;
+  transform-origin: 128px 128px;
+}
+
+.bg360-orbit-queue.is-turning {
+  animation: bg360OrbitTurn 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bg360OrbitTurn {
+  from { transform: rotate(45deg); }
+  to { transform: rotate(0deg); }
+}
+
+.bg360-orbit-marker {
+  cursor: pointer;
+  outline: none;
+}
+
+.bg360-orbit-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+.bg360-orbit-spoke {
+  stroke: var(--bg360-pink);
+  stroke-opacity: 0.42;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition: stroke-opacity 160ms var(--bg360-ease);
+}
+
+.bg360-orbit-marker.is-cur .bg360-orbit-spoke {
+  stroke: var(--bg360-cherry);
+  stroke-opacity: 0.9;
+  stroke-width: 3;
+}
+
+.bg360-orbit-marker:hover .bg360-orbit-spoke,
+.bg360-orbit-marker:focus-visible .bg360-orbit-spoke {
+  stroke-opacity: 0.95;
+}
+
+.bg360-orbit-bead {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 160ms var(--bg360-ease);
+  filter: drop-shadow(0 2px 3px rgba(20, 4, 12, 0.55));
+  pointer-events: none;
+}
+
+.bg360-orbit-marker:hover .bg360-orbit-bead,
+.bg360-orbit-marker:focus-visible .bg360-orbit-bead {
+  transform: scale(1.18);
+}
+
+.bg360-orbit-marker.is-cur .bg360-orbit-bead {
+  filter: drop-shadow(0 0 5px rgba(255, 46, 126, 0.75));
+}
+
+.bg360-orbit-bead-rim,
+.bg360-orbit-shine {
+  pointer-events: none;
+}
+
+.bg360-orbit-marker:focus-visible .bg360-orbit-hit {
+  stroke: var(--bg360-cherry);
+  stroke-opacity: 0.9;
+  stroke-width: 2px;
+}
+
+/* Back-face readout that replaces the old queue list */
+.bg360-orbit-panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 26px 8px 26px 8px;
+  border: 1px solid var(--bg360-rim);
+  background: rgba(12, 4, 10, 0.38);
+}
+
+:root[data-lw-theme-variant="sugar-blush"] .bg360-orbit-panel {
+  background: rgba(255, 224, 236, 0.5);
+}
+
+.bg360-orbit-now-title {
+  font-family: var(--bg360-display);
+  font-size: clamp(18px, 1.9vw, 24px);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--bg360-ink);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.bg360-orbit-next-title {
+  font-family: var(--bg360-display);
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-weight: 800;
+  color: var(--bg360-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg360-orbit-artist {
+  font-family: var(--bg360-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--bg360-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg360-orbit-next-kicker {
+  margin-top: 10px;
+}
+
+.bg360-orbit-hint {
+  margin-top: auto;
+  padding-top: 10px;
+  font-family: var(--bg360-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--bg360-ink-2);
+  opacity: 0.85;
+}
+
+/* One-shot artwork sweep behind the glass when the song changes */
+.bg360-art-jewel.is-sweeping img,
+.bg360-spin-front.is-sweeping .bg360-spin-art,
+.bg360-vinyl-label.is-sweeping .bg360-vinyl-label-art {
+  animation: bg360ArtSweep 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bg360ArtSweep {
+  from {
+    clip-path: inset(0 0 0 100%);
+    transform: scale(1.06);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+/* Press-down step on click for every theme control */
+.bg360-gloss-btn:active,
+.bg360-pill:active,
+.bg360-ribbon-pill:active,
+.bg360-tbtn:active,
+.bg360-puck-btn:active,
+.bg360-orb-play:active {
+  transform: translateY(1px) scale(0.97);
+  transition-duration: 60ms;
+}
+
+.bg360-play-orb:active {
+  transform: translateY(1px) scale(0.94);
+}
+
+:root[data-performance="true"] .bg360-orbit-queue.is-turning,
+:root[data-performance="true"] .bg360-art-jewel.is-sweeping img,
+:root[data-performance="true"] .bg360-spin-front.is-sweeping .bg360-spin-art,
+:root[data-performance="true"] .bg360-vinyl-label.is-sweeping .bg360-vinyl-label-art {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg360-orbit-queue.is-turning,
+  .bg360-art-jewel.is-sweeping img,
+  .bg360-spin-front.is-sweeping .bg360-spin-art,
+  .bg360-vinyl-label.is-sweeping .bg360-vinyl-label-art {
+    animation: none !important;
   }
 }

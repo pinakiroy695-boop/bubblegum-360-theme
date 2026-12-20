@@ -30,8 +30,10 @@ return (function () {
   var artColors = {
     cur1: [255, 46, 126],
     cur2: [255, 23, 68],
+    cur3: [255, 23, 68],
     tgt1: [255, 46, 126],
     tgt2: [255, 23, 68],
+    tgt3: [255, 23, 68],
     palette: [
       [255, 107, 157],
       [255, 46, 126],
@@ -275,6 +277,65 @@ return (function () {
     return Math.sqrt(dr * dr + dg * dg + db * db);
   }
 
+  function mixRgb(a, b, k) {
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * k),
+      Math.round(a[1] + (b[1] - a[1]) * k),
+      Math.round(a[2] + (b[2] - a[2]) * k)
+    ];
+  }
+
+  function rgbToHsl(rgb) {
+    var r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    var h = 0, s = 0, l = (mx + mn) / 2;
+    if (mx !== mn) {
+      var d = mx - mn;
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    return [h, s, l];
+  }
+
+  function hslToRgb(hsl) {
+    var h = hsl[0], s = hsl[1], l = hsl[2];
+    function hue2rgb(p, q, t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    var r, g, b;
+    if (s === 0) {
+      r = g = b = l;
+    } else {
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1 / 3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1 / 3);
+    }
+    return [
+      Math.round(clamp(r * 255, 0, 255)),
+      Math.round(clamp(g * 255, 0, 255)),
+      Math.round(clamp(b * 255, 0, 255))
+    ];
+  }
+
+  // Push a song colour to a clear, saturated tone so it reads on the backdrop.
+  // Saturation and lightness are HSL fractions from 0 to 1.
+  function punchColor(rgb, satMin, lightMin, lightMax) {
+    var hsl = rgbToHsl(rgb);
+    hsl[1] = clamp(Math.max(hsl[1], satMin) * 1.12, 0, 0.94);
+    hsl[2] = clamp(hsl[2], lightMin, lightMax);
+    return hslToRgb(hsl);
+  }
+
   function variantFallbackColors() {
     var v = root.getAttribute('data-lw-theme-variant') || 'cherry-pop';
     if (v === 'sugar-blush') {
@@ -322,13 +383,17 @@ return (function () {
   function applyArtCssVars() {
     var c1 = artColors.cur1;
     var c2 = artColors.cur2;
+    var c3 = artColors.cur3;
     root.style.setProperty('--bg360-art1', Math.round(c1[0]) + ', ' + Math.round(c1[1]) + ', ' + Math.round(c1[2]));
     root.style.setProperty('--bg360-art2', Math.round(c2[0]) + ', ' + Math.round(c2[1]) + ', ' + Math.round(c2[2]));
+    root.style.setProperty('--bg360-art3', Math.round(c3[0]) + ', ' + Math.round(c3[1]) + ', ' + Math.round(c3[2]));
   }
 
   function startColorTransition(c1, c2, palette) {
     artColors.tgt1 = [c1[0], c1[1], c1[2]];
     artColors.tgt2 = [c2[0], c2[1], c2[2]];
+    var c3 = (palette && palette[2]) ? palette[2] : c2;
+    artColors.tgt3 = [c3[0], c3[1], c3[2]];
     if (palette && palette.length) {
       artColors.palette = palette;
       paletteListeners.forEach(function (fn) {
@@ -338,6 +403,7 @@ return (function () {
     if (artColors.lerpRaf) cancelAnimationFrame(artColors.lerpRaf);
     var start1 = artColors.cur1.slice();
     var start2 = artColors.cur2.slice();
+    var start3 = artColors.cur3.slice();
     var t0 = performance.now();
     var dur = getReducedMotion() ? 0 : 720;
 
@@ -349,6 +415,7 @@ return (function () {
       for (var i = 0; i < 3; i++) {
         artColors.cur1[i] = start1[i] + (artColors.tgt1[i] - start1[i]) * ease;
         artColors.cur2[i] = start2[i] + (artColors.tgt2[i] - start2[i]) * ease;
+        artColors.cur3[i] = start3[i] + (artColors.tgt3[i] - start3[i]) * ease;
       }
       applyArtCssVars();
       if (t < 1) {
@@ -376,7 +443,8 @@ return (function () {
       return;
     }
 
-    var accentRgb = parseHexRgb(track.accentColor);
+    var accentRaw = parseHexRgb(track.accentColor);
+    var accentRgb = accentRaw ? mixRgb(punchColor(accentRaw, 0.60, 0.42, 0.56), fb.c1, 0.15) : null;
     var url = track.artworkUrl || '';
     if (!url || typeof document === 'undefined') {
       if (accentRgb) {
@@ -393,12 +461,12 @@ return (function () {
       if (isDisposed) return;
       try {
         var c = document.createElement('canvas');
-        c.width = 24;
-        c.height = 24;
+        c.width = 48;
+        c.height = 48;
         var ctx = c.getContext('2d');
         if (!ctx) throw new Error('no 2d');
-        ctx.drawImage(img, 0, 0, 24, 24);
-        var data = ctx.getImageData(0, 0, 24, 24).data;
+        ctx.drawImage(img, 0, 0, 48, 48);
+        var data = ctx.getImageData(0, 0, 48, 48).data;
         var candidates = [];
 
         for (var i = 0; i < data.length; i += 4) {
@@ -408,10 +476,12 @@ return (function () {
           var mn = Math.min(r, g, b);
           var luma = 0.299 * r + 0.587 * g + 0.114 * b;
           var sat = mx > 0 ? (mx - mn) / mx : 0;
-          if (luma < 24 || luma > 240) continue;
+          // Skip white, grey and black pixels so covers with white edges do not
+          // wash the song colours out.
+          if (luma < 24 || luma > 225 || sat < 0.16) continue;
           // Boost warm pink/red/coral tones mildly so bubblegum identity stays cohesive
-          var warmth = (r > b && r > g * 0.9) ? 1.18 : 1.0;
-          var score = (sat * 1.8 + 0.25) * warmth * (1 - Math.abs(luma - 135) / 160);
+          var warmth = (r > b && r > g * 0.9) ? 1.12 : 1.0;
+          var score = (sat * 1.9 + 0.20) * warmth * (1 - Math.abs(luma - 135) / 190);
           candidates.push({ rgb: [r, g, b], score: score, sat: sat });
         }
 
@@ -438,6 +508,13 @@ return (function () {
           if (distinct) picked.push(cand);
         }
 
+        // Make the song colours stronger, then pull each one a little toward
+        // the variant's own pink and cherry so the bubblegum scheme stays.
+        var identity = [fb.c1, fb.c2, fb.c1];
+        for (var pi = 0; pi < picked.length && pi < 3; pi++) {
+          var punched = punchColor(picked[pi], 0.62, 0.40, 0.56);
+          picked[pi] = mixRgb(punched, identity[pi], 0.15);
+        }
         var c1 = picked[0];
         var c2 = picked[1] || accentRgb || fb.c2;
         while (picked.length < 4) {
@@ -757,6 +834,8 @@ return (function () {
     var ringR = 112;
     var ringCirc = 2 * Math.PI * ringR;
     var gradId = 'bg360Grad_' + Math.random().toString(36).slice(2, 7);
+    var beadId = 'bg360Bead_' + Math.random().toString(36).slice(2, 7);
+    var beadHotId = 'bg360BeadHot_' + Math.random().toString(36).slice(2, 7);
     // Clean engraved dial ticks replace the old rotated degree labels.
     var tickNodes = [];
     for (var ti = 0; ti < 48; ti++) {
@@ -779,6 +858,20 @@ return (function () {
           svgEl('stop', { offset: '0%', 'stop-color': '#ff85b3' }),
           svgEl('stop', { offset: '55%', 'stop-color': '#ff2e7e' }),
           svgEl('stop', { offset: '100%', 'stop-color': '#ff1744' })
+        ]),
+        svgEl('radialGradient', { id: beadId, cx: '34%', cy: '28%', r: '78%' }, [
+          svgEl('stop', { offset: '0%', 'stop-color': '#ffffff' }),
+          svgEl('stop', { offset: '24%', 'stop-color': 'var(--bg360-blush)' }),
+          svgEl('stop', { offset: '58%', 'stop-color': 'var(--bg360-pink)' }),
+          svgEl('stop', { offset: '86%', 'stop-color': 'var(--bg360-cherry)' }),
+          svgEl('stop', { offset: '100%', 'stop-color': 'var(--bg360-raspberry)' })
+        ]),
+        svgEl('radialGradient', { id: beadHotId, cx: '34%', cy: '28%', r: '78%' }, [
+          svgEl('stop', { offset: '0%', 'stop-color': '#ffffff' }),
+          svgEl('stop', { offset: '26%', 'stop-color': 'var(--bg360-blush)' }),
+          svgEl('stop', { offset: '60%', 'stop-color': 'var(--bg360-hot)' }),
+          svgEl('stop', { offset: '88%', 'stop-color': 'var(--bg360-cherry)' }),
+          svgEl('stop', { offset: '100%', 'stop-color': '#7c0624' })
         ])
       ]),
       svgEl('circle', { class: 'bg360-orbit-track', cx: '128', cy: '128', r: String(ringR), transform: 'rotate(-90 128 128)' }),
@@ -796,6 +889,8 @@ return (function () {
     var orbitFill = orbitSvg.querySelector('.bg360-orbit-fill');
     var orbitKnob = orbitSvg.querySelector('.bg360-orbit-knob');
     orbitFill.style.stroke = 'url(#' + gradId + ')';
+    var orbitQueue = svgEl('g', { class: 'bg360-orbit-queue' });
+    orbitSvg.appendChild(orbitQueue);
     orbit.appendChild(orbitSvg);
 
     var artJewel = document.createElement('div');
@@ -993,15 +1088,43 @@ return (function () {
     if (!opts.hideStudioJump) backHeadR.appendChild(studioJump);
     backColRight.appendChild(backHeadR);
 
-    var queueMini = document.createElement('div');
-    queueMini.className = 'bg360-queue-mini';
-    backColRight.appendChild(queueMini);
+    var orbitPanel = document.createElement('div');
+    orbitPanel.className = 'bg360-orbit-panel';
+    var nowKicker = document.createElement('span');
+    nowKicker.className = 'bg360-kicker';
+    nowKicker.textContent = 'NOW PLAYING';
+    var nowTitleEl = document.createElement('div');
+    nowTitleEl.className = 'bg360-orbit-now-title';
+    nowTitleEl.textContent = 'Nothing playing';
+    var nowArtistEl = document.createElement('div');
+    nowArtistEl.className = 'bg360-orbit-artist';
+    nowArtistEl.textContent = 'Play a song to start the queue';
+    var nextKicker = document.createElement('span');
+    nextKicker.className = 'bg360-kicker bg360-orbit-next-kicker';
+    nextKicker.textContent = 'UP NEXT';
+    var nextTitleEl = document.createElement('div');
+    nextTitleEl.className = 'bg360-orbit-next-title';
+    nextTitleEl.textContent = 'End of queue';
+    var nextArtistEl = document.createElement('div');
+    nextArtistEl.className = 'bg360-orbit-artist';
+    nextArtistEl.textContent = '';
+    var orbitHint = document.createElement('div');
+    orbitHint.className = 'bg360-orbit-hint';
+    orbitHint.textContent = 'Dots around the ring mark the next songs. Click one to jump.';
+    orbitPanel.appendChild(nowKicker);
+    orbitPanel.appendChild(nowTitleEl);
+    orbitPanel.appendChild(nowArtistEl);
+    orbitPanel.appendChild(nextKicker);
+    orbitPanel.appendChild(nextTitleEl);
+    orbitPanel.appendChild(nextArtistEl);
+    orbitPanel.appendChild(orbitHint);
+    backColRight.appendChild(orbitPanel);
 
     var isFlipped = false;
     function toggleFlip() {
       isFlipped = !isFlipped;
       card3d.classList.toggle('is-flipped', isFlipped);
-      if (isFlipped) renderQueueMini();
+      if (isFlipped) renderOrbitQueue();
     }
     flipBtn.addEventListener('click', toggleFlip);
     flipBackBtn.addEventListener('click', toggleFlip);
@@ -1045,43 +1168,127 @@ return (function () {
       }
     }
 
-    function renderQueueMini() {
-      var q = queueCache && queueCache.length ? queueCache : (LastWave.player.getQueue() || []);
-      queueMini.innerHTML = '';
+    var cardTimers = [];
+    var cardTurnTimer = 0;
+    var cardSweepToken = 0;
+    var cardLastKey = '__none__';
+    var lastOrbitCurId = '';
+    var ORBIT_SLOTS = 8;
+    var ORBIT_R = 119;
+
+    function renderOrbitQueue() {
+      var live = null;
+      try { live = LastWave.player.getQueue(); } catch (_) {}
+      var q = live && live.length ? live : (queueCache || []);
+      if (q.length) queueCache = q;
+      var curId = currentTrack && (currentTrack.id || currentTrack.videoId);
+      var curIdx = -1;
+      if (curId) {
+        for (var ci = 0; ci < q.length; ci++) {
+          var qi = q[ci];
+          if (qi && (qi.id === curId || qi.videoId === curId)) { curIdx = ci; break; }
+        }
+      }
+      var start = curIdx >= 0 ? curIdx : 0;
+      var nextItem = (curIdx >= 0 && curIdx + 1 < q.length) ? q[curIdx + 1] : null;
+
+      nowTitleEl.textContent = currentTrack ? (currentTrack.title || 'Untitled Track') : 'Nothing playing';
+      nowArtistEl.textContent = currentTrack
+        ? ([currentTrack.artist, currentTrack.album].filter(Boolean).join(' · ') || 'LastWave Stream')
+        : 'Play a song to start the queue';
+      nextTitleEl.textContent = nextItem ? (nextItem.title || 'Untitled') : 'End of queue';
+      nextArtistEl.textContent = nextItem ? (nextItem.artist || '') : '';
+
+      orbitQueue.innerHTML = '';
       if (!q.length) {
-        var empty = document.createElement('div');
-        empty.className = 'bg360-q-item';
-        empty.textContent = 'Queue is currently empty — play any playlist or song';
-        queueMini.appendChild(empty);
+        lastOrbitCurId = '';
         return;
       }
-      var curId = currentTrack && (currentTrack.id || currentTrack.videoId);
-      var limit = Math.min(q.length, 8);
-      for (var i = 0; i < limit; i++) {
-        (function (idx, item) {
-          var row = document.createElement('button');
-          row.type = 'button';
-          var isCur = curId && (item.id === curId || item.videoId === curId);
-          row.className = 'bg360-q-item' + (isCur ? ' is-cur' : '');
-          var num = document.createElement('span');
-          num.style.fontFamily = 'var(--bg360-mono)';
-          num.style.fontSize = '10px';
-          num.style.color = isCur ? 'var(--bg360-cherry)' : 'var(--bg360-pink)';
-          num.textContent = isCur ? 'NOW' : String(idx + 1).padStart(2, '0');
-          var label = document.createElement('span');
-          label.style.flex = '1 1 auto';
-          label.style.overflow = 'hidden';
-          label.style.textOverflow = 'ellipsis';
-          label.style.whiteSpace = 'nowrap';
-          label.textContent = (item.title || 'Untitled') + ' — ' + (item.artist || '');
-          row.appendChild(num);
-          row.appendChild(label);
-          row.addEventListener('click', function () {
-            LastWave.player.playAt(idx);
+      var count = Math.min(q.length - start, ORBIT_SLOTS);
+      for (var i = 0; i < count; i++) {
+        (function (slot, idx, item) {
+          if (!item) return;
+          var a = (slot / ORBIT_SLOTS) * Math.PI * 2 - Math.PI / 2;
+          var cx = 128 + Math.cos(a) * ORBIT_R;
+          var cy = 128 + Math.sin(a) * ORBIT_R;
+          var isCur = slot === 0;
+          var beadR = isCur ? 8 : 5.6;
+          var stemX = 128 + Math.cos(a) * (ORBIT_R - beadR * 0.4);
+          var stemY = 128 + Math.sin(a) * (ORBIT_R - beadR * 0.4);
+          var dot = svgEl('g', {
+            class: 'bg360-orbit-marker' + (isCur ? ' is-cur' : ''),
+            tabindex: '0',
+            role: 'button',
+            'aria-label': 'Play ' + (item.title || 'Untitled') + (item.artist ? ' by ' + item.artist : '')
+          }, [
+            svgEl('title', {}, [document.createTextNode((item.title || 'Untitled') + (item.artist ? ' — ' + item.artist : ''))]),
+            svgEl('line', {
+              class: 'bg360-orbit-spoke',
+              x1: '128',
+              y1: '128',
+              x2: stemX.toFixed(2),
+              y2: stemY.toFixed(2)
+            }),
+            svgEl('circle', {
+              class: 'bg360-orbit-hit',
+              cx: cx.toFixed(2),
+              cy: cy.toFixed(2),
+              r: String(beadR + 7)
+            }),
+            svgEl('circle', {
+              class: 'bg360-orbit-bead',
+              cx: cx.toFixed(2),
+              cy: cy.toFixed(2),
+              r: String(beadR),
+              fill: 'url(#' + (isCur ? beadHotId : beadId) + ')'
+            }),
+            svgEl('circle', {
+              class: 'bg360-orbit-bead-rim',
+              cx: cx.toFixed(2),
+              cy: cy.toFixed(2),
+              r: String(beadR),
+              fill: 'none',
+              stroke: 'rgba(255,255,255,0.62)',
+              'stroke-width': isCur ? '1.4' : '1'
+            }),
+            svgEl('ellipse', {
+              class: 'bg360-orbit-shine',
+              cx: (cx - beadR * 0.32).toFixed(2),
+              cy: (cy - beadR * 0.38).toFixed(2),
+              rx: (beadR * 0.34).toFixed(2),
+              ry: (beadR * 0.22).toFixed(2),
+              fill: '#ffffff',
+              opacity: '0.9'
+            })
+          ]);
+          var jump = function () { LastWave.player.playAt(idx); };
+          dot.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+          dot.addEventListener('click', function (e) {
+            e.stopPropagation();
+            jump();
           });
-          queueMini.appendChild(row);
-        })(i, q[i]);
+          dot.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+              e.preventDefault();
+              e.stopPropagation();
+              jump();
+            }
+          });
+          orbitQueue.appendChild(dot);
+        })(i, start + i, q[start + i]);
       }
+
+      // One turn of the ring when the song changes, so the next marker comes to the front.
+      if (curId && lastOrbitCurId && curId !== lastOrbitCurId && curIdx >= 0 && !getReducedMotion()) {
+        orbitQueue.classList.remove('is-turning');
+        void orbitQueue.getBoundingClientRect();
+        orbitQueue.classList.add('is-turning');
+        if (cardTurnTimer) clearTimeout(cardTurnTimer);
+        cardTurnTimer = setTimeout(function () {
+          orbitQueue.classList.remove('is-turning');
+        }, 760);
+      }
+      lastOrbitCurId = curId || '';
     }
 
     function syncCardControls() {
@@ -1096,13 +1303,34 @@ return (function () {
         : iconSvg(ICONS.heart));
     }
 
+    function runArtworkSweep() {
+      var token = ++cardSweepToken;
+      function start() {
+        if (token !== cardSweepToken || isDisposed) return;
+        artJewel.classList.remove('is-sweeping');
+        void artJewel.offsetWidth;
+        artJewel.classList.add('is-sweeping');
+        cardTimers.push(setTimeout(function () {
+          artJewel.classList.remove('is-sweeping');
+        }, 760));
+      }
+      if (artImg.complete && artImg.naturalWidth) start();
+      else artImg.addEventListener('load', start, { once: true });
+    }
+
     function syncCardTrack(track) {
+      var key = track ? (track.id || track.videoId || '') + '|' + (track.artworkUrl || '') : '';
+      var changed = key !== cardLastKey;
+      var hadTrack = cardLastKey !== '__none__' && cardLastKey !== '';
+      cardLastKey = key;
       if (!track) {
         songTitle.textContent = 'Ready for 360° Playback';
         songSub.textContent = 'Pick any mix below or drop straight into Studio';
         codecChip.textContent = 'BUBBLEGUM OS';
         artImg.removeAttribute('src');
+        artJewel.classList.remove('is-sweeping');
         syncCardControls();
+        renderOrbitQueue();
         return;
       }
       songTitle.textContent = track.title || 'Untitled Track';
@@ -1112,12 +1340,13 @@ return (function () {
       if (track.sampleRateHz) specs.push(Math.round(track.sampleRateHz / 1000) + 'kHz');
       codecChip.textContent = specs.length ? specs.join(' · ') : 'HI-FI STREAM';
       if (track.artworkUrl) {
-        artImg.src = track.artworkUrl;
+        if (artImg.getAttribute('src') !== track.artworkUrl) artImg.src = track.artworkUrl;
+        if (changed && hadTrack && !getReducedMotion()) runArtworkSweep();
       } else {
         artImg.removeAttribute('src');
       }
       syncCardControls();
-      renderQueueMini();
+      renderOrbitQueue();
     }
 
     function syncCardProgress(pos, dur) {
@@ -1223,9 +1452,12 @@ return (function () {
       syncTrack: syncCardTrack,
       syncControls: syncCardControls,
       syncProgress: syncCardProgress,
-      syncQueue: renderQueueMini,
+      syncQueue: renderOrbitQueue,
       destroy: function () {
         cancelAnimationFrame(localRaf);
+        for (var ti = 0; ti < cardTimers.length; ti++) clearTimeout(cardTimers[ti]);
+        cardTimers = [];
+        if (cardTurnTimer) clearTimeout(cardTurnTimer);
       }
     };
   }
@@ -1419,6 +1651,15 @@ return (function () {
     function clearTimers() {
       for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
       timers = [];
+    }
+
+    function runSpinSweep() {
+      front.classList.remove('is-sweeping');
+      void front.offsetWidth;
+      front.classList.add('is-sweeping');
+      timers.push(setTimeout(function () {
+        if (!destroyed && !isDisposed) front.classList.remove('is-sweeping');
+      }, 760));
     }
 
     function syncSpinControls() {
@@ -1648,6 +1889,7 @@ return (function () {
               if (destroyed || isDisposed) return;
               artImg.src = track.artworkUrl;
               artImg.style.opacity = '1';
+              runSpinSweep();
             }, 140));
           }
           front.classList.remove('is-empty');
@@ -1917,8 +2159,11 @@ return (function () {
     var tiltXCur = 0, tiltYCur = 0, tiltXTgt = 0, tiltYTgt = 0;
     var glintXCur = 0, glintYCur = 0, glintXTgt = 0, glintYTgt = 0;
     var hoverCur = 0, hoverTgt = 0;
-    // Tonearm sweep: -8deg = outer groove at 0%, +16deg = inner groove at 100%
-    var armAngleCur = -8;
+    // Tonearm: -8deg = outer groove at 0%, +16deg = inner groove at 100%.
+    // The rest angle (-21deg) is lifted off the record when paused.
+    var armAngleCur = -21;
+    var armGrooveCur = -8;
+    var liftCur = 1;
 
     function clearTimers() {
       for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
@@ -2030,7 +2275,7 @@ return (function () {
     });
 
     // Last values written to CSS: skip unchanged writes so idle frames cost nothing.
-    var vinylPrev = { angle: null, arm: null, tx: null, ty: null, gx: null, gy: null, glowx: null, glowy: null, hover: null, bass: null, rms: null };
+    var vinylPrev = { angle: null, arm: null, lift: null, tx: null, ty: null, gx: null, gy: null, glowx: null, glowy: null, hover: null, bass: null, rms: null };
     function vinylFrame(now) {
       if (destroyed || isDisposed) return;
       vinylRaf = requestAnimationFrame(vinylFrame);
@@ -2057,16 +2302,31 @@ return (function () {
         disc.style.setProperty('--vinyl-angle', angle.toFixed(2) + 'deg');
       }
 
-      // Real tonearm sweep: the needle moves from the outer groove to the inner
-      // groove as the song progresses. It stays put when paused.
-      var armTgt = -8;
+      // Tonearm: sweep across the groove with progress. The needle rests lifted
+      // away from the record when paused and drops onto the record on play.
+      // The eased move takes about 0.8 s and runs once, not in a loop.
+      var armGrooveTgt = -8;
       var armDur = playerCache.dur || (currentTrack && Number(currentTrack.durationSec)) || 0;
-      if (armDur > 0) armTgt = -8 + clamp(getCachedPosition() / armDur, 0, 1) * 24;
-      armAngleCur += (armTgt - armAngleCur) * (dt > 0 ? 1 - Math.exp(-dt * 6) : 0);
-      if (Math.abs(armTgt - armAngleCur) < 0.01) armAngleCur = armTgt;
+      if (armDur > 0) armGrooveTgt = -8 + clamp(getCachedPosition() / armDur, 0, 1) * 24;
+      var liftTgt = (playing && currentTrack) ? 0 : 1;
+      if (reduced) {
+        liftCur = liftTgt;
+        armGrooveCur = armGrooveTgt;
+      } else {
+        liftCur += (liftTgt - liftCur) * (dt > 0 ? 1 - Math.exp(-dt * 4.4) : 0);
+        if (Math.abs(liftTgt - liftCur) < 0.004) liftCur = liftTgt;
+        armGrooveCur += (armGrooveTgt - armGrooveCur) * (dt > 0 ? 1 - Math.exp(-dt * 6) : 0);
+      }
+      var armTgt = armGrooveCur + (-21 - armGrooveCur) * liftCur;
+      if (Math.abs(armTgt - armAngleCur) > 0.005) armAngleCur = armTgt;
       if (vinylPrev.arm == null || Math.abs(armAngleCur - vinylPrev.arm) > 0.02) {
         vinylPrev.arm = armAngleCur;
         tonearm.style.setProperty('--vinyl-arm-angle', armAngleCur.toFixed(2) + 'deg');
+      }
+      var liftPx = liftCur * 6;
+      if (vinylPrev.lift == null || Math.abs(liftPx - vinylPrev.lift) > 0.05) {
+        vinylPrev.lift = liftPx;
+        tonearm.style.setProperty('--vinyl-arm-lift', liftPx.toFixed(2) + 'px');
       }
 
       // Smooth cursor follow. Exponential ease works the same at any frame rate.
@@ -2139,6 +2399,7 @@ return (function () {
       if (!track) {
         labelImg.style.opacity = '0';
         labelImg.removeAttribute('src');
+        label.classList.remove('is-sweeping');
         label.classList.add('is-empty');
         titleEl.textContent = 'Ready to Spin';
         artistEl.textContent = 'Pick a track from your library';
@@ -2163,6 +2424,10 @@ return (function () {
               if (destroyed || isDisposed) return;
               labelImg.src = track.artworkUrl;
               labelImg.style.opacity = '1';
+              label.classList.add('is-sweeping');
+              timers.push(setTimeout(function () {
+                if (!destroyed && !isDisposed) label.classList.remove('is-sweeping');
+              }, 700));
             }, 160));
           }
           label.classList.remove('is-empty');
@@ -3457,6 +3722,11 @@ return (function () {
     if (vinylCard) vinylCard.syncTrack(currentTrack);
     if (studioCard) studioCard.syncTrack(currentTrack);
     if (barHandles) barHandles.syncTrack(currentTrack);
+    try {
+      var q = LastWave.player.getQueue();
+      if (Array.isArray(q)) queueCache = q;
+    } catch (_) {}
+    if (homeCard) homeCard.syncQueue();
   }
 
   function refreshAllControls() {
@@ -3513,9 +3783,12 @@ return (function () {
   }, 250);
   intervals.push(globalTick);
   unsubs.push(LastWave.events.on('queueUpdate', function (q) {
-    queueCache = Array.isArray(q) ? q : [];
+    if (Array.isArray(q)) queueCache = q;
+    try {
+      var liveQ = LastWave.player.getQueue();
+      if (Array.isArray(liveQ) && liveQ.length) queueCache = liveQ;
+    } catch (_) {}
     if (homeCard) homeCard.syncQueue();
-    if (studioCard) studioCard.syncQueue();
   }));
 
   if (LastWave.theme && LastWave.theme.onVariantChange) {
@@ -3605,7 +3878,7 @@ return (function () {
     }
 
     var vars = [
-      '--bg360-art1', '--bg360-art2',
+      '--bg360-art1', '--bg360-art2', '--bg360-art3',
       '--bg360-bass', '--bg360-mid', '--bg360-high', '--bg360-rms'
     ];
     for (i = 0; i < vars.length; i++) {

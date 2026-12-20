@@ -3,7 +3,7 @@
 A glossy digital-pop theme for LastWave Desktop. Pink, cherry and cream materials sit over a gradient backdrop sampled from the current artwork, with floating bubbles that move with the beat.
 
 - Type: theme (CSS + script)
-- Version: 1.3.3
+- Version: 1.4.0
 - API version: 1
 - Minimum app version: LastWave 3.0.0
 - Variants: Cherry Pop (dark plum, default), Sugar Blush (light cream), Midnight Fizz (near-black berry), Lavender Haze (deep violet), Blue Raspberry (ocean blue), Mint Fizz (deep emerald)
@@ -31,8 +31,10 @@ A glossy digital-pop theme for LastWave Desktop. Pink, cherry and cream material
 ## What you get
 
 - Three home playback modes: Reactive Card (default), 360° Rotating Card and Rotating Vinyl. The card flips in 3D and follows the cursor with a soft tilt and glint.
-- Vinyl mode shows a spinning record with album art on the label, a sheen, a moving tonearm needle, transport controls, a seek bar, Pause/Resume Vinyl and 0.5×, 1× and 2× speed buttons.
-- Artwork-sampled colors flow into the backdrop, cards and glass materials. A 48-band live spectrum from `LastWave.player.onSpectrum` drives bubble motion, glow and player-bar bars.
+- Vinyl mode shows a spinning record with album art on the label, a sheen, a moving tonearm needle, transport controls, a seek bar, Pause/Resume Vinyl and 0.5×, 1× and 2× speed buttons. The needle lifts off the record when playback pauses and drops back onto the groove in a slow 0.8 s move when playback starts.
+- Three strong cover colors are picked from the current artwork and blended a little toward the variant pink and cherry, so the backdrop, cards and glass materials follow the song while keeping the Bubblegum scheme. A 48-band live spectrum from `LastWave.player.onSpectrum` drives bubble motion, glow and player-bar bars.
+- The up-next queue sits on the 360° ring as glossy pearl beads on thin spokes. The current song is the big front bead. Click a bead to play that song. When the song changes, the ring turns once to bring the next bead to the front.
+- A new cover wipes in once behind the glass sheen on every song change, and theme buttons press down slightly on click. Both are off in Performance Mode and with reduced motion.
 - A custom glossy playback console, icon-only quick links and an icon pack across the app.
 - Statistics page with padded stat tiles, pink gradient activity bars, a filled listening clock, a past-year calendar and full clearance above the player bar.
 - Shelf cover artwork tilts in 3D toward the pointer on hover, with a glossy light sweep across the cover. It is off in Performance Mode and with reduced motion.
