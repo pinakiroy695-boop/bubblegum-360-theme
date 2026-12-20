@@ -2049,13 +2049,17 @@ return (function () {
     wrap.className = 'bg360-vinyl-stage';
     wrap.setAttribute('data-bg360-ui', 'vinyl-card');
 
-    // --- RECORD PLAYER DECK ---
+    // --- RECORD PLAYER DECK ROW: previous record, main deck, next record ---
+    var deckRow = document.createElement('div');
+    deckRow.className = 'bg360-vinyl-deck-row';
+    wrap.appendChild(deckRow);
+
     var deck = document.createElement('div');
     deck.className = 'bg360-vinyl-deck';
     deck.tabIndex = 0;
     deck.setAttribute('role', 'group');
     deck.setAttribute('aria-label', 'Rotating vinyl record. Drag to spin, double-click to play or pause.');
-    wrap.appendChild(deck);
+    deckRow.appendChild(deck);
 
     var glow = document.createElement('div');
     glow.className = 'bg360-vinyl-glow';
@@ -2136,20 +2140,26 @@ return (function () {
       wing.setAttribute('data-bg360-ui', 'vinyl-wing-' + side);
       wing.setAttribute('role', 'button');
       wing.tabIndex = 0;
-      var fallback = document.createElement('div');
-      fallback.className = 'bg360-vinyl-wing-fallback';
-      wing.appendChild(fallback);
+      var disc = document.createElement('div');
+      disc.className = 'bg360-vinyl-wing-disc';
+      wing.appendChild(disc);
+      var wLabel = document.createElement('div');
+      wLabel.className = 'bg360-vinyl-wing-label';
+      disc.appendChild(wLabel);
+      var wArtFallback = document.createElement('div');
+      wArtFallback.className = 'bg360-vinyl-wing-art-fallback';
+      wLabel.appendChild(wArtFallback);
       var wImg = document.createElement('img');
       wImg.className = 'bg360-vinyl-wing-art';
       wImg.alt = '';
       wImg.draggable = false;
-      wing.appendChild(wImg);
+      wLabel.appendChild(wImg);
+      var wSpindle = document.createElement('div');
+      wSpindle.className = 'bg360-vinyl-wing-spindle';
+      disc.appendChild(wSpindle);
       var wSheen = document.createElement('div');
       wSheen.className = 'bg360-vinyl-wing-sheen';
-      wing.appendChild(wSheen);
-      var wRim = document.createElement('div');
-      wRim.className = 'bg360-vinyl-wing-rim';
-      wing.appendChild(wRim);
+      disc.appendChild(wSheen);
       var wCap = document.createElement('div');
       wCap.className = 'bg360-vinyl-wing-cap';
       var wKick = document.createElement('span');
@@ -2181,9 +2191,9 @@ return (function () {
       return { el: wing, img: wImg, label: wLabel, key: '__init__' };
     }
     var vPrevWing = makeVinylWing('prev');
-    deck.appendChild(vPrevWing.el);
+    deckRow.insertBefore(vPrevWing.el, deck);
     var vNextWing = makeVinylWing('next');
-    deck.appendChild(vNextWing.el);
+    deckRow.appendChild(vNextWing.el);
 
     // --- INFO + CONTROLS ---
     var info = document.createElement('div');

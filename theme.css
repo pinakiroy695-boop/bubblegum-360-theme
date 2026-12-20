@@ -3920,74 +3920,109 @@ body {
 }
 
 /* ============================================================================
-   14. VINYL CARD SIDE WINGS — 3D cards for the previous and next song
+   14. VINYL CARD SIDE WINGS — 7-inch records for the previous and next song
    ========================================================================== */
 .bg360-vinyl-stage {
-  --vinyl-wing: clamp(104px, 9vw, 148px);
-  --vinyl-wing-x: calc(var(--vinyl-size) * 0.66);
+  --vinyl-wing: clamp(68px, 5.6vw, 112px);
+}
+
+.bg360-vinyl-deck-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 0.9vw, 14px);
+  transform-style: preserve-3d;
+}
+
+.bg360-vinyl-deck {
+  margin: 0;
+  flex: 0 0 auto;
+  z-index: 2;
 }
 
 .bg360-vinyl-wing {
-  --vwing-x: var(--vinyl-wing-x);
-  --vwing-z: -46px;
-  --vwing-rot: 32deg;
-  --vwing-scale: 0.92;
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  --vwing-rot: 26deg;
+  --vwing-scale: 0.96;
+  position: relative;
+  flex: 0 0 auto;
   width: var(--vinyl-wing);
-  height: var(--vinyl-wing);
-  margin: calc(var(--vinyl-wing) / -2) 0 0 calc(var(--vinyl-wing) / -2);
-  border-radius: 18px;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
   cursor: pointer;
   outline: none;
-  opacity: 0.84;
-  filter: saturate(0.94) brightness(0.84);
-  transform: translateX(calc(var(--vwing-x) * -1)) translateZ(var(--vwing-z)) rotateY(var(--vwing-rot)) scale(var(--vwing-scale));
+  opacity: 0.9;
+  filter: saturate(0.95) brightness(0.88);
+  transform: rotateY(var(--vwing-rot)) translateZ(-36px) scale(var(--vwing-scale));
   transition:
     opacity 420ms var(--bg360-ease),
     filter 420ms var(--bg360-ease),
-    box-shadow 420ms var(--bg360-ease);
-  box-shadow:
-    0 20px 36px -18px rgba(8, 1, 5, 0.8),
-    0 0 0 1.5px rgba(255, 214, 230, 0.24);
+    transform 420ms var(--bg360-ease);
   will-change: transform;
 }
 
 .bg360-vinyl-wing-next {
-  --vwing-rot: -32deg;
-  transform: translateX(var(--vwing-x)) translateZ(var(--vwing-z)) rotateY(var(--vwing-rot)) scale(var(--vwing-scale));
+  --vwing-rot: -26deg;
 }
 
 .bg360-vinyl-wing:hover,
 .bg360-vinyl-wing:focus-visible {
-  opacity: 0.98;
-  filter: saturate(1.04) brightness(0.98);
-  box-shadow:
-    0 24px 42px -16px rgba(8, 1, 5, 0.85),
-    0 0 0 2px rgba(var(--bg360-art1), 0.6),
-    0 0 24px rgba(var(--bg360-art1), 0.4);
+  --vwing-scale: 1.03;
+  opacity: 1;
+  filter: saturate(1.06) brightness(1);
 }
 
-.bg360-vinyl-wing:focus-visible {
+.bg360-vinyl-wing:focus-visible .bg360-vinyl-wing-disc {
   box-shadow:
-    0 24px 42px -16px rgba(8, 1, 5, 0.85),
-    0 0 0 2px rgba(255, 236, 244, 0.85),
-    0 0 24px rgba(var(--bg360-art1), 0.45);
+    0 16px 30px -12px rgba(8, 1, 5, 0.8),
+    0 0 0 2px rgba(255, 236, 244, 0.9),
+    0 0 22px rgba(var(--bg360-art1), 0.55);
 }
 
 .bg360-vinyl-wing.is-empty {
   opacity: 0;
   pointer-events: none;
-  filter: saturate(0.6) brightness(0.6);
+  filter: saturate(0.5) brightness(0.55);
 }
 
-.bg360-vinyl-wing-fallback {
+.bg360-vinyl-wing-disc {
+  position: relative;
+  width: var(--vinyl-wing);
+  height: var(--vinyl-wing);
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.07) 0 1px, rgba(255, 255, 255, 0) 1px 5px),
+    radial-gradient(circle at 50% 50%, #1a0812 0 34%, #2a0d1b 35% 52%, #16060f 53% 78%, #240a17 79% 100%);
+  box-shadow:
+    0 16px 30px -12px rgba(8, 1, 5, 0.8),
+    0 0 0 1.5px rgba(255, 214, 230, 0.22),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+  animation: bg360VWingSpin 10s linear infinite;
+}
+
+@keyframes bg360VWingSpin {
+  to { transform: rotate(360deg); }
+}
+
+.bg360-vinyl-wing-label {
+  position: absolute;
+  top: 31%;
+  left: 31%;
+  width: 38%;
+  height: 38%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(140deg, #ff6b9d 0%, #ff2e7e 45%, #b90734 100%);
+  box-shadow: 0 0 0 1.5px rgba(255, 228, 238, 0.55), inset 0 0 10px rgba(0, 0, 0, 0.35);
+}
+
+.bg360-vinyl-wing-art-fallback {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 28% 26%, rgba(255, 255, 255, 0.3), transparent 44%),
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.4), transparent 46%),
     linear-gradient(140deg, #ff6b9d 0%, #ff2e7e 44%, #b90734 100%);
 }
 
@@ -4007,37 +4042,39 @@ body {
   opacity: 0;
 }
 
+.bg360-vinyl-wing-spindle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9%;
+  height: 9%;
+  margin: -4.5% 0 0 -4.5%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffd7e6 42%, #2a0917 78%);
+  box-shadow: 0 0 0 1px rgba(16, 4, 11, 0.6);
+  pointer-events: none;
+}
+
 .bg360-vinyl-wing-sheen {
   position: absolute;
   inset: 0;
+  border-radius: 50%;
   pointer-events: none;
-  background: linear-gradient(118deg, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0) 64%);
+  background: conic-gradient(from 210deg, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.18) 24deg, rgba(255, 255, 255, 0) 52deg, rgba(255, 255, 255, 0) 180deg, rgba(255, 255, 255, 0.12) 208deg, rgba(255, 255, 255, 0) 236deg);
   mix-blend-mode: screen;
 }
 
-.bg360-vinyl-wing-rim {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 236, 244, 0.46),
-    inset 0 0 0 5px rgba(255, 46, 126, 0.22),
-    inset 0 -20px 32px -14px rgba(64, 4, 22, 0.72);
-}
-
 .bg360-vinyl-wing-cap {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: 7px;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 1px;
-  padding: 4px 7px;
-  border-radius: 10px;
-  background: rgba(14, 3, 10, 0.62);
-  border: 1px solid rgba(255, 228, 238, 0.24);
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border-radius: 9px;
+  background: rgba(14, 3, 10, 0.55);
+  border: 1px solid rgba(255, 228, 238, 0.22);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   pointer-events: none;
@@ -4056,6 +4093,7 @@ body {
   font-size: 9.5px;
   font-weight: 600;
   color: #fff6f9;
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4072,24 +4110,24 @@ body {
 @keyframes bg360VWingPrevIn {
   0% {
     opacity: 0;
-    transform: translateX(0px) translateZ(20px) rotateY(0deg) scale(0.9);
+    transform: translateX(62px) rotateY(2deg) translateZ(10px) scale(0.84);
   }
-  55% { opacity: 0.92; }
+  55% { opacity: 0.95; }
   100% {
-    opacity: 0.84;
-    transform: translateX(calc(var(--vwing-x) * -1)) translateZ(var(--vwing-z)) rotateY(var(--vwing-rot)) scale(var(--vwing-scale));
+    opacity: 0.9;
+    transform: rotateY(var(--vwing-rot)) translateZ(-36px) scale(var(--vwing-scale));
   }
 }
 
 @keyframes bg360VWingNextIn {
   0% {
     opacity: 0;
-    transform: translateX(calc(var(--vwing-x) + 90px)) translateZ(calc(var(--vwing-z) - 40px)) rotateY(-44deg) scale(0.82);
+    transform: translateX(72px) rotateY(-46deg) translateZ(-70px) scale(0.82);
   }
-  55% { opacity: 0.92; }
+  55% { opacity: 0.95; }
   100% {
-    opacity: 0.84;
-    transform: translateX(var(--vwing-x)) translateZ(var(--vwing-z)) rotateY(var(--vwing-rot)) scale(var(--vwing-scale));
+    opacity: 0.9;
+    transform: rotateY(var(--vwing-rot)) translateZ(-36px) scale(var(--vwing-scale));
   }
 }
 
@@ -4098,27 +4136,30 @@ body {
   transition: none !important;
 }
 
+:root[data-performance="true"] .bg360-vinyl-wing-disc {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .bg360-vinyl-wing.is-entering {
+  .bg360-vinyl-wing.is-entering,
+  .bg360-vinyl-wing-disc {
     animation: none !important;
   }
 }
 
 @media (max-width: 1060px) {
   .bg360-vinyl-stage {
-    --vinyl-wing: clamp(96px, 11vw, 132px);
-    --vinyl-wing-x: calc(var(--vinyl-size) * 0.64);
+    --vinyl-wing: clamp(84px, 10vw, 132px);
   }
 }
 
 @media (max-width: 640px) {
   .bg360-vinyl-stage {
-    --vinyl-wing: 84px;
-    --vinyl-wing-x: calc(var(--vinyl-size) * 0.58);
+    --vinyl-size: min(300px, 62vw);
+    --vinyl-wing: 62px;
   }
-  .bg360-vinyl-wing-cap {
-    padding: 3px 6px;
-    border-radius: 8px;
+  .bg360-vinyl-deck-row {
+    gap: 6px;
   }
   .bg360-vinyl-wing-title {
     font-size: 8.5px;
