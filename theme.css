@@ -3918,3 +3918,209 @@ body {
     font-size: 9px;
   }
 }
+
+/* ============================================================================
+   14. VINYL CARD SIDE WINGS — 3D cards for the previous and next song
+   ========================================================================== */
+.bg360-vinyl-stage {
+  --vinyl-wing: clamp(104px, 9vw, 148px);
+  --vinyl-wing-x: calc(var(--vinyl-size) * 0.66);
+}
+
+.bg360-vinyl-wing {
+  --vwing-x: var(--vinyl-wing-x);
+  --vwing-z: -46px;
+  --vwing-rot: 32deg;
+  --vwing-scale: 0.92;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--vinyl-wing);
+  height: var(--vinyl-wing);
+  margin: calc(var(--vinyl-wing) / -2) 0 0 calc(var(--vinyl-wing) / -2);
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  opacity: 0.84;
+  filter: saturate(0.94) brightness(0.84);
+  transform: translateX(calc(var(--vwing-x) * -1)) translateZ(var(--vwing-z)) rotateY(var(--vwing-rot)) scale(var(--vwing-scale));
+  transition:
+    opacity 420ms var(--bg360-ease),
+    filter 420ms var(--bg360-ease),
+    box-shadow 420ms var(--bg360-ease);
+  box-shadow:
+    0 20px 36px -18px rgba(8, 1, 5, 0.8),
+    0 0 0 1.5px rgba(255, 214, 230, 0.24);
+  will-change: transform;
+}
+
+.bg360-vinyl-wing-next {
+  --vwing-rot: -32deg;
+  transform: translateX(var(--vwing-x)) translateZ(var(--vwing-z)) rotateY(var(--vwing-rot)) scale(var(--vwing-scale));
+}
+
+.bg360-vinyl-wing:hover,
+.bg360-vinyl-wing:focus-visible {
+  opacity: 0.98;
+  filter: saturate(1.04) brightness(0.98);
+  box-shadow:
+    0 24px 42px -16px rgba(8, 1, 5, 0.85),
+    0 0 0 2px rgba(var(--bg360-art1), 0.6),
+    0 0 24px rgba(var(--bg360-art1), 0.4);
+}
+
+.bg360-vinyl-wing:focus-visible {
+  box-shadow:
+    0 24px 42px -16px rgba(8, 1, 5, 0.85),
+    0 0 0 2px rgba(255, 236, 244, 0.85),
+    0 0 24px rgba(var(--bg360-art1), 0.45);
+}
+
+.bg360-vinyl-wing.is-empty {
+  opacity: 0;
+  pointer-events: none;
+  filter: saturate(0.6) brightness(0.6);
+}
+
+.bg360-vinyl-wing-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 28% 26%, rgba(255, 255, 255, 0.3), transparent 44%),
+    linear-gradient(140deg, #ff6b9d 0%, #ff2e7e 44%, #b90734 100%);
+}
+
+.bg360-vinyl-wing-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 260ms var(--bg360-ease);
+}
+
+.bg360-vinyl-wing.is-noart .bg360-vinyl-wing-art {
+  opacity: 0;
+}
+
+.bg360-vinyl-wing-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0) 64%);
+  mix-blend-mode: screen;
+}
+
+.bg360-vinyl-wing-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 236, 244, 0.46),
+    inset 0 0 0 5px rgba(255, 46, 126, 0.22),
+    inset 0 -20px 32px -14px rgba(64, 4, 22, 0.72);
+}
+
+.bg360-vinyl-wing-cap {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 7px;
+  border-radius: 10px;
+  background: rgba(14, 3, 10, 0.62);
+  border: 1px solid rgba(255, 228, 238, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.bg360-vinyl-wing-kicker {
+  font-family: var(--bg360-mono);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(255, 246, 249, 0.72);
+}
+
+.bg360-vinyl-wing-title {
+  font-family: var(--bg360-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #fff6f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bg360-vinyl-wing.is-entering {
+  animation: bg360VWingPrevIn 760ms var(--bg360-ease) both;
+}
+
+.bg360-vinyl-wing-next.is-entering {
+  animation-name: bg360VWingNextIn;
+}
+
+@keyframes bg360VWingPrevIn {
+  0% {
+    opacity: 0;
+    transform: translateX(0px) translateZ(20px) rotateY(0deg) scale(0.9);
+  }
+  55% { opacity: 0.92; }
+  100% {
+    opacity: 0.84;
+    transform: translateX(calc(var(--vwing-x) * -1)) translateZ(var(--vwing-z)) rotateY(var(--vwing-rot)) scale(var(--vwing-scale));
+  }
+}
+
+@keyframes bg360VWingNextIn {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(var(--vwing-x) + 90px)) translateZ(calc(var(--vwing-z) - 40px)) rotateY(-44deg) scale(0.82);
+  }
+  55% { opacity: 0.92; }
+  100% {
+    opacity: 0.84;
+    transform: translateX(var(--vwing-x)) translateZ(var(--vwing-z)) rotateY(var(--vwing-rot)) scale(var(--vwing-scale));
+  }
+}
+
+:root[data-performance="true"] .bg360-vinyl-wing {
+  will-change: auto;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg360-vinyl-wing.is-entering {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 1060px) {
+  .bg360-vinyl-stage {
+    --vinyl-wing: clamp(96px, 11vw, 132px);
+    --vinyl-wing-x: calc(var(--vinyl-size) * 0.64);
+  }
+}
+
+@media (max-width: 640px) {
+  .bg360-vinyl-stage {
+    --vinyl-wing: 84px;
+    --vinyl-wing-x: calc(var(--vinyl-size) * 0.58);
+  }
+  .bg360-vinyl-wing-cap {
+    padding: 3px 6px;
+    border-radius: 8px;
+  }
+  .bg360-vinyl-wing-title {
+    font-size: 8.5px;
+  }
+}

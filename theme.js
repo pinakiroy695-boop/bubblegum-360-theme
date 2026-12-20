@@ -2128,6 +2128,63 @@ return (function () {
     ]);
     deck.appendChild(tonearm);
 
+    // --- SIDE WINGS: 3D cards for the previous and next song ---
+    var VWING_WORDS = { prev: 'PREV', next: 'NEXT' };
+    function makeVinylWing(side) {
+      var wing = document.createElement('div');
+      wing.className = 'bg360-vinyl-wing bg360-vinyl-wing-' + side;
+      wing.setAttribute('data-bg360-ui', 'vinyl-wing-' + side);
+      wing.setAttribute('role', 'button');
+      wing.tabIndex = 0;
+      var fallback = document.createElement('div');
+      fallback.className = 'bg360-vinyl-wing-fallback';
+      wing.appendChild(fallback);
+      var wImg = document.createElement('img');
+      wImg.className = 'bg360-vinyl-wing-art';
+      wImg.alt = '';
+      wImg.draggable = false;
+      wing.appendChild(wImg);
+      var wSheen = document.createElement('div');
+      wSheen.className = 'bg360-vinyl-wing-sheen';
+      wing.appendChild(wSheen);
+      var wRim = document.createElement('div');
+      wRim.className = 'bg360-vinyl-wing-rim';
+      wing.appendChild(wRim);
+      var wCap = document.createElement('div');
+      wCap.className = 'bg360-vinyl-wing-cap';
+      var wKick = document.createElement('span');
+      wKick.className = 'bg360-vinyl-wing-kicker';
+      wKick.textContent = VWING_WORDS[side];
+      var wLabel = document.createElement('span');
+      wLabel.className = 'bg360-vinyl-wing-title';
+      wCap.appendChild(wKick);
+      wCap.appendChild(wLabel);
+      wing.appendChild(wCap);
+      var go = function () {
+        if (wing.classList.contains('is-empty')) return;
+        if (side === 'prev') LastWave.player.previous();
+        else LastWave.player.next();
+      };
+      wing.addEventListener('click', function (e) {
+        e.stopPropagation();
+        go();
+      });
+      wing.addEventListener('dblclick', function (e) { e.stopPropagation(); });
+      wing.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      wing.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          e.stopPropagation();
+          go();
+        }
+      });
+      return { el: wing, img: wImg, label: wLabel, key: '__init__' };
+    }
+    var vPrevWing = makeVinylWing('prev');
+    deck.appendChild(vPrevWing.el);
+    var vNextWing = makeVinylWing('next');
+    deck.appendChild(vNextWing.el);
+
     // --- INFO + CONTROLS ---
     var info = document.createElement('div');
     info.className = 'bg360-vinyl-info';
@@ -2507,6 +2564,66 @@ return (function () {
     vinylRaf = requestAnimationFrame(vinylFrame);
     rafIds.push(vinylRaf);
 
+    function updateVinylWing(wing, track, side, animate) {
+      var key = track ? (track.id || track.videoId || '') + '|' + (track.artworkUrl || '') : '';
+      if (key === wing.key) return;
+      wing.key = key;
+      var el = wing.el;
+      el.classList.remove('is-entering');
+      if (!track) {
+        el.classList.add('is-empty');
+        el.setAttribute('aria-label', side === 'prev' ? 'No previous song' : 'No next song');
+        el.title = '';
+        wing.img.removeAttribute('src');
+        wing.label.textContent = '';
+        return;
+      }
+      el.classList.remove('is-empty');
+      var tName = track.title || 'Untitled Track';
+      el.setAttribute('aria-label', (side === 'prev' ? 'Play previous song: ' : 'Play next song: ') + tName + (track.artist ? ' by ' + track.artist : ''));
+      el.title = side === 'prev' ? 'Play previous song' : 'Play next song';
+      wing.label.textContent = tName;
+      if (track.artworkUrl) {
+        if (wing.img.getAttribute('src') !== track.artworkUrl) wing.img.src = track.artworkUrl;
+        el.classList.remove('is-noart');
+      } else {
+        wing.img.removeAttribute('src');
+        el.classList.add('is-noart');
+      }
+      if (animate && !getReducedMotion() && wrap.style.display !== 'none') {
+        void el.offsetWidth;
+        el.classList.add('is-entering');
+        timers.push(setTimeout(function () {
+          if (!destroyed && !isDisposed) el.classList.remove('is-entering');
+        }, 840));
+      }
+    }
+
+    function syncVinylWings(animate) {
+      var t = currentTrack;
+      var prevItem = null;
+      var nextItem = null;
+      if (t) {
+        var lq = null;
+        try { lq = LastWave.player.getQueue(); } catch (_) {}
+        if (!lq || !lq.length) lq = queueCache || [];
+        var tid = t.id || t.videoId;
+        var qi = -1;
+        if (tid && lq) {
+          for (var qk = 0; qk < lq.length; qk++) {
+            var cand = lq[qk];
+            if (cand && (cand.id === tid || cand.videoId === tid)) { qi = qk; break; }
+          }
+        }
+        if (qi >= 0) {
+          if (qi > 0) prevItem = lq[qi - 1];
+          if (qi + 1 < lq.length) nextItem = lq[qi + 1];
+        }
+      }
+      updateVinylWing(vPrevWing, prevItem, 'prev', !!animate);
+      updateVinylWing(vNextWing, nextItem, 'next', !!animate);
+    }
+
     function syncVinylTrack(track) {
       var key = track ? (track.id || track.videoId || '') + '|' + (track.artworkUrl || '') : '';
       var changed = key !== lastTrackKey;
@@ -2522,6 +2639,7 @@ return (function () {
         artistEl.textContent = 'Pick a track from your library';
         chipCodec.textContent = 'LASTWAVE';
         chipTime.textContent = '0:00';
+        syncVinylWings(false);
         return;
       }
 
@@ -2563,6 +2681,7 @@ return (function () {
           }, 760));
         }
       }
+      syncVinylWings(changed && hadTrack);
     }
 
     function syncVinylProgress(pos, dur) {
@@ -2578,6 +2697,7 @@ return (function () {
       syncTrack: syncVinylTrack,
       syncControls: syncVinylControls,
       syncProgress: syncVinylProgress,
+      syncQueue: function (animate) { syncVinylWings(!!animate); },
       destroy: function () {
         destroyed = true;
         cancelAnimationFrame(vinylRaf);
@@ -3907,6 +4027,7 @@ return (function () {
     } catch (_) {}
     if (homeCard) homeCard.syncQueue();
     if (spinCard) spinCard.syncQueue(false);
+    if (vinylCard) vinylCard.syncQueue(false);
   }));
 
   if (LastWave.theme && LastWave.theme.onVariantChange) {
