@@ -1173,6 +1173,7 @@ return (function () {
     var cardSweepToken = 0;
     var cardLastKey = '__none__';
     var lastOrbitCurId = '';
+    var lastOrbitCurIdx = -1;
     var ORBIT_SLOTS = 8;
     var ORBIT_R = 119;
 
@@ -1202,6 +1203,7 @@ return (function () {
       orbitQueue.innerHTML = '';
       if (!q.length) {
         lastOrbitCurId = '';
+        lastOrbitCurIdx = -1;
         return;
       }
       var count = Math.min(q.length - start, ORBIT_SLOTS);
@@ -1279,16 +1281,20 @@ return (function () {
       }
 
       // One turn of the ring when the song changes, so the next marker comes to the front.
+      // Next song: turn anticlockwise. Previous song: turn clockwise.
       if (curId && lastOrbitCurId && curId !== lastOrbitCurId && curIdx >= 0 && !getReducedMotion()) {
-        orbitQueue.classList.remove('is-turning');
+        var goBack = lastOrbitCurIdx >= 0 && curIdx < lastOrbitCurIdx;
+        orbitQueue.classList.remove('is-turning', 'is-turning-back');
         void orbitQueue.getBoundingClientRect();
+        orbitQueue.classList.toggle('is-turning-back', goBack);
         orbitQueue.classList.add('is-turning');
         if (cardTurnTimer) clearTimeout(cardTurnTimer);
         cardTurnTimer = setTimeout(function () {
-          orbitQueue.classList.remove('is-turning');
+          orbitQueue.classList.remove('is-turning', 'is-turning-back');
         }, 760);
       }
       lastOrbitCurId = curId || '';
+      lastOrbitCurIdx = curIdx;
     }
 
     function syncCardControls() {

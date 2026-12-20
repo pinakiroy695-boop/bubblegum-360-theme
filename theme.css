@@ -3529,6 +3529,16 @@ body {
   to { transform: rotate(0deg); }
 }
 
+/* Previous song: turn clockwise */
+.bg360-orbit-queue.is-turning-back {
+  animation-name: bg360OrbitTurnBack;
+}
+
+@keyframes bg360OrbitTurnBack {
+  from { transform: rotate(-45deg); }
+  to { transform: rotate(0deg); }
+}
+
 .bg360-orbit-marker {
   cursor: pointer;
   outline: none;
