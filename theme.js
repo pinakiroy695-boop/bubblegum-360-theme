@@ -2853,37 +2853,89 @@ return (function () {
     applyHomeCardMode();
   }
 
+  var modeToken = 0;
+  var modeLeaveTimer = 0;
+
+  function runModeEnter(activeEl) {
+    if (!activeEl) return;
+    activeEl.classList.remove('bg360-mode-enter');
+    void activeEl.offsetWidth;
+    activeEl.classList.add('bg360-mode-enter');
+    activeEl.addEventListener('animationend', function () {
+      activeEl.classList.remove('bg360-mode-enter');
+    }, { once: true });
+    setTimeout(function () {
+      if (!isDisposed) activeEl.classList.remove('bg360-mode-enter');
+    }, 520);
+  }
+
   function applyHomeCardMode(animate) {
     if (!homeStage) return;
     var mode = prefs.cardMode;
-    if (homeCard) homeCard.el.style.display = mode === 'reactive' ? '' : 'none';
-    if (spinCard) spinCard.el.style.display = mode === 'spin' ? '' : 'none';
-    if (vinylCard) vinylCard.el.style.display = mode === 'vinyl' ? '' : 'none';
-    if (mode === 'spin' && spinCard) {
-      spinCard.syncTrack(currentTrack);
-      spinCard.syncControls();
-    }
-    if (mode === 'vinyl' && vinylCard) {
-      vinylCard.syncTrack(currentTrack);
-      vinylCard.syncControls();
-      try {
-        vinylCard.syncProgress(LastWave.player.getPosition(), LastWave.player.getDuration());
-      } catch (_) {}
-    }
-    if (animate) {
-      var activeEl = mode === 'reactive' ? (homeCard && homeCard.el) : mode === 'spin' ? (spinCard && spinCard.el) : (vinylCard && vinylCard.el);
-      if (activeEl) {
-        activeEl.classList.remove('bg360-mode-enter');
-        void activeEl.offsetWidth;
-        activeEl.classList.add('bg360-mode-enter');
-        activeEl.addEventListener('animationend', function () {
-          activeEl.classList.remove('bg360-mode-enter');
-        }, { once: true });
-        setTimeout(function () {
-          if (!isDisposed) activeEl.classList.remove('bg360-mode-enter');
-        }, 320);
+    var showMode = function () {
+      if (homeCard) homeCard.el.style.display = mode === 'reactive' ? '' : 'none';
+      if (spinCard) spinCard.el.style.display = mode === 'spin' ? '' : 'none';
+      if (vinylCard) vinylCard.el.style.display = mode === 'vinyl' ? '' : 'none';
+      if (mode === 'spin' && spinCard) {
+        spinCard.syncTrack(currentTrack);
+        spinCard.syncControls();
       }
+      if (mode === 'vinyl' && vinylCard) {
+        vinylCard.syncTrack(currentTrack);
+        vinylCard.syncControls();
+        try {
+          vinylCard.syncProgress(LastWave.player.getPosition(), LastWave.player.getDuration());
+        } catch (_) {}
+      }
+    };
+    var activeEl = mode === 'reactive' ? (homeCard && homeCard.el) : mode === 'spin' ? (spinCard && spinCard.el) : (vinylCard && vinylCard.el);
+
+    // Cancel a mode switch that is still running.
+    modeToken++;
+    var token = modeToken;
+    if (modeLeaveTimer) {
+      clearTimeout(modeLeaveTimer);
+      modeLeaveTimer = 0;
     }
+    var allCards = [homeCard, spinCard, vinylCard];
+    for (var mi = 0; mi < allCards.length; mi++) {
+      if (!allCards[mi]) continue;
+      allCards[mi].el.classList.remove('bg360-mode-leave');
+      allCards[mi].el.style.pointerEvents = '';
+    }
+
+    if (!animate || getReducedMotion() || !activeEl) {
+      showMode();
+      if (animate && activeEl) runModeEnter(activeEl);
+      return;
+    }
+
+    // Find the card that is on screen now.
+    var leavingEl = null;
+    for (var li = 0; li < allCards.length; li++) {
+      var c = allCards[li];
+      if (c && c.el !== activeEl && c.el.style.display !== 'none') leavingEl = c.el;
+    }
+
+    // Old card lifts out. Then the new card rises in.
+    activeEl.classList.remove('bg360-mode-enter');
+    activeEl.style.display = 'none';
+    if (!leavingEl) {
+      showMode();
+      runModeEnter(activeEl);
+      return;
+    }
+    leavingEl.classList.remove('bg360-mode-enter');
+    leavingEl.style.pointerEvents = 'none';
+    leavingEl.classList.add('bg360-mode-leave');
+    modeLeaveTimer = setTimeout(function () {
+      modeLeaveTimer = 0;
+      if (isDisposed || token !== modeToken) return;
+      leavingEl.classList.remove('bg360-mode-leave');
+      leavingEl.style.pointerEvents = '';
+      showMode();
+      runModeEnter(activeEl);
+    }, 165);
   }
 
   function setCardMode(mode) {
